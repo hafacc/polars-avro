@@ -29,5 +29,5 @@ arrow-avro = { version = "60.1", default-features = false }
 pyo3 = { version = "0.30", optional = true, features = ["abi3-py310"] }
 
 [dev-dependencies]
-apache-avro = "0.22.0"
+apache-avro = "0.23.0"
 uuid = "1.29.0"
