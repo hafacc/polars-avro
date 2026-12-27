@@ -92,13 +92,12 @@ Compression is supported via feature flags: `deflate`, `snappy`, `bzip2`, `xz`,
 **`utf8_view` behavior** — the `utf8_view` option (default `false`) changes how
 certain types are read:
 
-| Type             | `utf8_view=false` (default) | `utf8_view=true`               |
-| ---------------- | --------------------------- | ------------------------------ |
-| UUID             | binary (16 bytes)           | formatted string               |
-| nullable strings | preserves nulls             | replaces null with `""` (lossy)|
+| Type | `utf8_view=false` (default) | `utf8_view=true` |
+| ---- | --------------------------- | ---------------- |
+| UUID | binary (16 bytes)           | formatted string |
 
 Since polars tends to work with string views internally, `utf8_view=true` is
-likely faster if you don't mind losing null string distinctions.
+likely faster.
 
 **Type mappings of note:**
 
