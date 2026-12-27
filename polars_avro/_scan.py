@@ -119,17 +119,16 @@ def scan_avro(  # noqa: PLR0913
         avro_iter = src.batch_iter(batch_size or def_batch_size, with_columns)
         for arrow_batch in avro_iter:
             batch = DataFrame(arrow_batch)
+            if n_rows is not None:
+                # polars expects the row limit to apply before the predicate
+                batch = batch[:n_rows]
+                n_rows -= len(batch)
             if predicate is not None:
                 # pyright mistypes filter once the native module is imported
                 batch = batch.filter(predicate)  # type: ignore[reportUnknownMemberType]
-            if n_rows is None:
-                yield batch
-            else:
-                batch = batch[:n_rows]
-                n_rows -= len(batch)
-                yield batch
-                if n_rows == 0:
-                    break
+            yield batch
+            if n_rows == 0:
+                break
 
     # callable schemas are mistyped: https://github.com/pola-rs/polars/issues/22182
     return register_io_source(source_generator, schema=get_schema)  # type: ignore[reportArgumentType]

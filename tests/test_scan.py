@@ -110,6 +110,19 @@ def test_scan_nrows_empty() -> None:
     assert frame.equals(reference)
 
 
+def test_scan_limit_then_filter() -> None:
+    """Test that a row limit ahead of a filter is applied first."""
+    frame = pl.from_dict({"x": [*range(10)]})
+    buff = BytesIO()
+    write_avro(frame, buff)
+    buff.seek(0)
+
+    thresh = 4
+    lazy = scan_avro(buff, batch_size=3).head(6).filter(pl.col("x") > thresh)  # type: ignore
+    reference = frame.head(6).filter(pl.col("x") > thresh)  # type: ignore
+    assert lazy.collect().equals(reference)
+
+
 def test_scan_filter_empty() -> None:
     """Test that scan doesn't panic when filter removes all rows."""
     file_path = "resources/food.avro"
