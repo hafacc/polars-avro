@@ -6,7 +6,7 @@ from functools import partial
 from os import path
 from pathlib import Path
 from types import TracebackType
-from typing import BinaryIO, Self
+from typing import BinaryIO
 
 from polars import DataFrame, Schema
 from polars._typing import ArrowStreamExportable
@@ -57,7 +57,7 @@ class AvroWriter:
             else self._create(DataFrame(schema=schema).to_arrow())
         )
 
-    def __enter__(self) -> Self:
+    def __enter__(self) -> AvroWriter:  # noqa: PYI034 (typing.Self needs 3.11)
         return self
 
     def write(self, batch: DataFrame) -> None:
