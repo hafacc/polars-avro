@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from contextlib import suppress
 from functools import partial
 from os import path
 from pathlib import Path
@@ -85,7 +86,8 @@ class AvroWriter:
             self.close()
         elif self._sink is not None:
             # don't mask original exception
-            self._sink.close()
+            with suppress(Exception):
+                self._sink.close()
 
 
 def write_avro(

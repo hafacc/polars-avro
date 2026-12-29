@@ -188,7 +188,8 @@ uv run pytest --benchmark-only
 ### Releasing
 
 Releases are automated. Trigger the
-[`release`](.github/workflows/release.yml) workflow from the Actions tab (or
-`gh workflow run release.yml`), choosing the version bump (`patch`, `minor`, or
-`major`). It gates on the full test suite, builds wheels and an sdist, commits
-and tags the version bump, and publishes to PyPI via OIDC trusted publishing.
+[`cut`](.github/workflows/cut.yml) workflow from the Actions tab (or
+`gh workflow run cut.yml -f bump=patch`), choosing the version bump (`patch`, `minor`, or
+`major`). It gates on the full test suite and commits and tags the version bump,
+then the [`release`](.github/workflows/release.yml) workflow builds wheels and an
+sdist and publishes to PyPI via OIDC trusted publishing.

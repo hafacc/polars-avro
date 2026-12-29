@@ -1,5 +1,6 @@
 """Test write functionality."""
 
+from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
 
@@ -54,6 +55,28 @@ def test_empty_with_schema_writes_header() -> None:
     duplicate = read_avro(buff)
     assert duplicate.schema == {"x": pl.Int32}
     assert duplicate.height == 0
+
+
+def test_failed_close_keeps_original_error() -> None:
+    """An error while writing isn't replaced by the close failing after it."""
+
+    class Full(BytesIO):
+        full = False
+
+        def write(self, data: bytes, /) -> int:  # type: ignore[reportIncompatibleMethodOverride]
+            if self.full:
+                raise OSError("disk full")
+            return super().write(data)
+
+    dest = Full()
+
+    def batches() -> Iterator[pl.DataFrame]:
+        yield pl.from_dict({"x": [1]})
+        dest.full = True
+        raise ValueError("original")
+
+    with pytest.raises(ValueError, match="original"):
+        write_avro(batches(), dest)
 
 
 def test_struct_write() -> None:
