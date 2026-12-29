@@ -478,8 +478,8 @@ create_exception!(exceptions, AvroError, PyException);
 create_exception!(exceptions, EmptySources, PyValueError);
 create_exception!(exceptions, AvroSpecError, PyValueError);
 
-#[pymodule]
-fn _avro_rs(py: Python, m: &Bound<PyModule>) -> PyResult<()> {
+#[pymodule(name = "_avro_rs")]
+fn avro_rs(py: Python, m: &Bound<PyModule>) -> PyResult<()> {
     m.add_class::<AvroSource>()?;
     m.add_class::<PyRecordBatch>()?;
     m.add_class::<AvroFileSink>()?;
