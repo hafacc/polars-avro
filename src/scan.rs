@@ -26,9 +26,8 @@ pub struct ReadOptions {
     pub strict: bool,
     /// If strings should be read in as views instead of character arrays.
     ///
-    /// This affects UUID and nullable string handling — see the README for details.
-    /// String views avoid copying, so enabling this is likely faster if you
-    /// don't mind losing null string distinctions.
+    /// This affects UUID handling — see the README for details. String views
+    /// avoid copying, so enabling this is likely faster.
     pub utf8_view: bool,
     /// The batch size for reading
     pub batch_size: usize,
@@ -199,6 +198,7 @@ mod tests {
     use std::fs::File;
     use std::io::{BufRead, BufReader, Cursor, Read, Seek};
     use std::mem;
+    use std::num::NonZero;
     use uuid::Uuid;
 
     #[allow(clippy::unnecessary_wraps)]
@@ -365,13 +365,13 @@ mod tests {
         let buff = write_avro(
             "decimal",
             Schema::Decimal(DecimalSchema {
-                precision: 10,
+                precision: NonZero::new(10).unwrap(),
                 scale: 2,
                 inner: InnerDecimalSchema::Bytes,
             }),
             [
-                Value::Decimal(AvroDecimal::from(vec![0x64u8])),
-                Value::Decimal(AvroDecimal::from(vec![0x00, 0xFA])),
+                Value::Decimal(AvroDecimal::new([0x64]).unwrap()),
+                Value::Decimal(AvroDecimal::new([0x00, 0xFA]).unwrap()),
             ],
         )
         .unwrap();
@@ -450,9 +450,9 @@ mod tests {
         assert_eq!(frame.column(0).null_count(), 1);
     }
 
-    /// With `utf8_view` on, nulls in a nullable string become empty strings
+    /// With `utf8_view` on, nulls in a nullable string are preserved
     #[test]
-    fn test_null_string_lossy() {
+    fn test_null_string_view_preserved() {
         let buff = write_avro(
             "val",
             Schema::Union(UnionSchema::new(vec![Schema::Null, Schema::String]).unwrap()),
@@ -470,7 +470,7 @@ mod tests {
             .unwrap(),
         );
         assert!(is_string_type(frame.column(0).data_type()));
-        assert_eq!(frame.column(0).null_count(), 0);
+        assert_eq!(frame.column(0).null_count(), 1);
     }
 
     /// A non-first source that fails surfaces as an error item during iteration.

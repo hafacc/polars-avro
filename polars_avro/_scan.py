@@ -74,10 +74,9 @@ def scan_avro(  # noqa: PLR0913
         where ``null`` is not the first branch (``[T, "null"]`` rather than
         ``["null", T]``) instead of accepting them.
     utf8_view : Whether to read strings as views. When ``False`` (default),
-        UUIDs are read as binary and nullable strings preserve nulls. When
-        ``True``, UUIDs are read as formatted strings and nulls in nullable
-        strings are replaced with ``""`` (lossy). Since polars tends to work
-        with string views internally, ``True`` is likely faster.
+        UUIDs are read as binary. When ``True``, UUIDs are read as formatted
+        strings. Since polars tends to work with string views internally,
+        ``True`` is likely faster.
     storage_options : Extra options forwarded to ``fsspec.open`` for cloud URLs.
     """
     if batch_size < 1:
@@ -170,10 +169,9 @@ def read_avro(  # noqa: PLR0913
         where ``null`` is not the first branch (``[T, "null"]`` rather than
         ``["null", T]``) instead of accepting them.
     utf8_view : Whether to read strings as views. When ``False`` (default),
-        UUIDs are read as binary and nullable strings preserve nulls. When
-        ``True``, UUIDs are read as formatted strings and nulls in nullable
-        strings are replaced with ``""`` (lossy). Since polars tends to work
-        with string views internally, ``True`` is likely faster.
+        UUIDs are read as binary. When ``True``, UUIDs are read as formatted
+        strings. Since polars tends to work with string views internally,
+        ``True`` is likely faster.
     storage_options : Extra options forwarded to ``fsspec.open`` for cloud URLs.
     """
     lazy = scan_avro(
